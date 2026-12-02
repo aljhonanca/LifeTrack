@@ -35,6 +35,17 @@ interface NotificationDao {
     @Query("SELECT * FROM local_notifications WHERE userId = :userId ORDER BY receivedAtMs DESC")
     fun observeNotifications(userId: String): Flow<List<LocalNotificationEntity>>
 
+    @Query(
+        "SELECT COUNT(*) FROM local_notifications WHERE userId = :userId AND packageName = :packageName AND title = :title AND content = :content AND receivedAtMs >= :sinceMs"
+    )
+    suspend fun countRecentDuplicate(
+        userId: String,
+        packageName: String,
+        title: String,
+        content: String,
+        sinceMs: Long
+    ): Int
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertNotification(entity: LocalNotificationEntity)
 

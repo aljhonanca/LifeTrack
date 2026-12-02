@@ -602,12 +602,25 @@ private fun NotificationLogCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "${notification.appName} • ${Formatters.formatDateTime(notification.receivedAtMs)}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.weight(1f)
-                )
+                ) {
+                    StatusPillBadge(
+                        text = notification.appName,
+                        dotColor = MaterialTheme.colorScheme.primary,
+                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                    Text(
+                        text = Formatters.formatDateTime(notification.receivedAtMs),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
                 Row {
                     if (!notification.viewed) {
                         IconButton(onClick = onMarkViewed, modifier = Modifier.size(34.dp)) {
@@ -622,14 +635,15 @@ private fun NotificationLogCard(
                     }
                 }
             }
-            Text(notification.title, style = MaterialTheme.typography.titleSmall)
-            if (notification.content.isNotBlank()) {
-                Text(
-                    notification.content,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            Text(
+                text = notification.title,
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
+            )
+            Text(
+                text = notification.content.ifBlank { "No message preview text provided by ${notification.appName}." },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
         }
     }
 }
