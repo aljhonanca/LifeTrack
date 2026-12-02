@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">LifeTrack</string>
+    <string name="notification_listener_label">LifeTrack Notification History</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_map">Map</string>
+    <string name="nav_circle">Circle</string>
+    <string name="nav_activity">Activity</string>
+    <string name="nav_profile">Profile</string>
+    <string name="auth_title">LifeTrack</string>
+    <string name="auth_subtitle">Private GPS tracking, circle sharing &amp; transparent device activity logs</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="tracking_channel_name">LifeTrack GPS Tracking</string>
+    <string name="alerts_channel_name">LifeTrack Place Alerts</string>
+</resources>

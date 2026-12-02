@@ -1,0 +1,238 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile and privacy preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "username": { "type": "string" },
+        "email": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "photoUri": { "type": "string" },
+        "accountStatus": { "type": "string", "enum": ["ACTIVE", "PAUSED"] },
+        "shareBattery": { "type": "boolean" },
+        "shareHistory": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "fullName", "username", "email", "accountStatus", "shareBattery", "shareHistory", "createdAt", "updatedAt"]
+    },
+    "DeviceRecord": {
+      "title": "DeviceRecord",
+      "description": "Owner device status telemetry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "deviceName": { "type": "string" },
+        "platform": { "type": "string", "enum": ["ANDROID"] },
+        "batteryLevel": { "type": "integer" },
+        "charging": { "type": "boolean" },
+        "connectionStatus": { "type": "string", "enum": ["ONLINE", "OFFLINE"] },
+        "trackingStatus": { "type": "string", "enum": ["ACTIVE", "PAUSED", "STOPPED"] },
+        "lastSeenMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "deviceName", "platform", "batteryLevel", "charging", "connectionStatus", "trackingStatus", "lastSeenMs", "createdAt", "updatedAt"]
+    },
+    "CloudLocationRecord": {
+      "title": "CloudLocationRecord",
+      "description": "User personal GPS location history sample.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "deviceId": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "address": { "type": "string" },
+        "accuracy": { "type": "number" },
+        "speed": { "type": "number" },
+        "recordedAtMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "deviceId", "latitude", "longitude", "address", "accuracy", "speed", "recordedAtMs", "createdAt", "updatedAt"]
+    },
+    "CloudActivityLog": {
+      "title": "CloudActivityLog",
+      "description": "Synchronized personal activity timeline entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "deviceId": { "type": "string" },
+        "category": { "type": "string", "enum": ["LOCATION", "APP_USAGE", "NOTIFICATION", "WEBSITE", "SHARING", "SYNC"] },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "timestampMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "deviceId", "category", "title", "description", "timestampMs", "createdAt", "updatedAt"]
+    },
+    "CloudSavedPlace": {
+      "title": "CloudSavedPlace",
+      "description": "User saved geofence place.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "placeName": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "radiusMeters": { "type": "number" },
+        "alertOnArrive": { "type": "boolean" },
+        "alertOnLeave": { "type": "boolean" },
+        "circleId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "placeName", "latitude", "longitude", "radiusMeters", "alertOnArrive", "alertOnLeave", "createdAt", "updatedAt"]
+    },
+    "CircleInvite": {
+      "title": "CircleInvite",
+      "description": "Invitation lookup code record for previewing and joining a LifeTrack Circle.",
+      "type": "object",
+      "properties": {
+        "circleId": { "type": "string" },
+        "circleName": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "memberCount": { "type": "integer" },
+        "memberUids": { "type": "array" },
+        "memberPreviewNames": { "type": "array" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["circleId", "circleName", "ownerId", "ownerName", "memberCount", "memberUids", "memberPreviewNames", "active", "createdAt", "updatedAt"]
+    },
+    "Circle": {
+      "title": "Circle",
+      "description": "Private LifeTrack Circle group for authorized multi-device location sharing.",
+      "type": "object",
+      "properties": {
+        "circleName": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "invitationCode": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["circleName", "ownerId", "ownerName", "invitationCode", "memberUids", "createdAt", "updatedAt"]
+    },
+    "CircleMember": {
+      "title": "CircleMember",
+      "description": "Authorized member profile and live location status inside a LifeTrack Circle.",
+      "type": "object",
+      "properties": {
+        "circleId": { "type": "string" },
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoUri": { "type": "string" },
+        "role": { "type": "string", "enum": ["OWNER", "MEMBER"] },
+        "memberUids": { "type": "array" },
+        "locationSharingEnabled": { "type": "boolean" },
+        "historySharingEnabled": { "type": "boolean" },
+        "batterySharingEnabled": { "type": "boolean" },
+        "batteryLevel": { "type": "integer" },
+        "charging": { "type": "boolean" },
+        "online": { "type": "boolean" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "address": { "type": "string" },
+        "accuracy": { "type": "number" },
+        "speed": { "type": "number" },
+        "lastLocationAtMs": { "type": "integer" },
+        "joinedAtMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "circleId", "userId", "displayName", "role", "memberUids",
+        "locationSharingEnabled", "historySharingEnabled", "batterySharingEnabled",
+        "batteryLevel", "charging", "online", "latitude", "longitude",
+        "address", "accuracy", "speed", "lastLocationAtMs", "joinedAtMs", "createdAt", "updatedAt"
+      ]
+    },
+    "CircleAlert": {
+      "title": "CircleAlert",
+      "description": "Geofence arrival or departure event shared with authorized circle members.",
+      "type": "object",
+      "properties": {
+        "circleId": { "type": "string" },
+        "memberUid": { "type": "string" },
+        "memberName": { "type": "string" },
+        "placeName": { "type": "string" },
+        "alertType": { "type": "string", "enum": ["ARRIVED", "LEFT"] },
+        "memberUids": { "type": "array" },
+        "timestampMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["circleId", "memberUid", "memberName", "placeName", "alertType", "memberUids", "timestampMs", "createdAt", "updatedAt"]
+    },
+    "CircleSharedLocation": {
+      "title": "CircleSharedLocation",
+      "description": "Shared location history point published by a member who opted into history sharing.",
+      "type": "object",
+      "properties": {
+        "circleId": { "type": "string" },
+        "userId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "address": { "type": "string" },
+        "accuracy": { "type": "number" },
+        "speed": { "type": "number" },
+        "recordedAtMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["circleId", "userId", "memberUids", "latitude", "longitude", "address", "accuracy", "speed", "recordedAtMs", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profile."
+    },
+    "/users/{userId}/devices/{deviceId}": {
+      "schema": { "$ref": "#/entities/DeviceRecord" },
+      "description": "Devices belonging to the authenticated user."
+    },
+    "/users/{userId}/locations/{locationId}": {
+      "schema": { "$ref": "#/entities/CloudLocationRecord" },
+      "description": "Personal GPS location history records."
+    },
+    "/users/{userId}/activityLogs/{activityId}": {
+      "schema": { "$ref": "#/entities/CloudActivityLog" },
+      "description": "Personal activity timeline backup records."
+    },
+    "/users/{userId}/savedPlaces/{placeId}": {
+      "schema": { "$ref": "#/entities/CloudSavedPlace" },
+      "description": "User saved geofence places."
+    },
+    "/circleInvites/{invitationCode}": {
+      "schema": { "$ref": "#/entities/CircleInvite" },
+      "description": "Single-document invitation lookup for joining circles."
+    },
+    "/circles/{circleId}": {
+      "schema": { "$ref": "#/entities/Circle" },
+      "description": "Private LifeTrack Circle groups."
+    },
+    "/circles/{circleId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/CircleMember" },
+      "description": "Member profiles and shared live locations within a circle."
+    },
+    "/circles/{circleId}/alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/CircleAlert" },
+      "description": "Saved place arrival and departure alerts inside a circle."
+    },
+    "/circles/{circleId}/sharedLocations/{locId}": {
+      "schema": { "$ref": "#/entities/CircleSharedLocation" },
+      "description": "Shared location history points for circle members who opt in."
+    }
+  }
+}

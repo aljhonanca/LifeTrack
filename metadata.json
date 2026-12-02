@@ -1,0 +1,6 @@
+{
+  "name": "LifeTrack",
+  "description": "GPS-based personal location tracking, LifeTrack Circle multi-device real-time sharing, offline sync, and authorized device activity monitoring.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

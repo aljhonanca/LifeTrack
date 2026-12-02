@@ -1,0 +1,394 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidMemberUids(listVal) {
+      return listVal is list &&
+             listVal.size() >= 1 &&
+             listVal.size() <= 25 &&
+             listVal[0] is string;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 80 &&
+             data.username is string && data.username.size() >= 2 && data.username.size() <= 40 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+             data.accountStatus in ['ACTIVE', 'PAUSED'] &&
+             data.shareBattery is bool &&
+             data.shareHistory is bool &&
+             (!('phoneNumber' in data) || data.phoneNumber == null || (data.phoneNumber is string && data.phoneNumber.size() <= 30)) &&
+             (!('photoUri' in data) || data.photoUri == null || (data.photoUri is string && data.photoUri.size() <= 500)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDeviceRecord(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.deviceName is string && data.deviceName.size() >= 1 && data.deviceName.size() <= 80 &&
+             data.platform == 'ANDROID' &&
+             data.batteryLevel is int && data.batteryLevel >= 0 && data.batteryLevel <= 100 &&
+             data.charging is bool &&
+             data.connectionStatus in ['ONLINE', 'OFFLINE'] &&
+             data.trackingStatus in ['ACTIVE', 'PAUSED', 'STOPPED'] &&
+             data.lastSeenMs is int && data.lastSeenMs >= 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCloudLocation(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.deviceId is string && data.deviceId.size() >= 1 && data.deviceId.size() <= 128 &&
+             data.latitude is number && data.latitude >= -90.0 && data.latitude <= 90.0 &&
+             data.longitude is number && data.longitude >= -180.0 && data.longitude <= 180.0 &&
+             data.address is string && data.address.size() <= 240 &&
+             data.accuracy is number && data.accuracy >= 0.0 && data.accuracy <= 10000.0 &&
+             data.speed is number && data.speed >= 0.0 && data.speed <= 1000.0 &&
+             data.recordedAtMs is int && data.recordedAtMs >= 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidActivityLog(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.deviceId is string && data.deviceId.size() >= 1 && data.deviceId.size() <= 128 &&
+             data.category in ['LOCATION', 'APP_USAGE', 'NOTIFICATION', 'WEBSITE', 'SHARING', 'SYNC'] &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.description is string && data.description.size() <= 400 &&
+             data.timestampMs is int && data.timestampMs >= 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSavedPlace(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.placeName is string && data.placeName.size() >= 1 && data.placeName.size() <= 80 &&
+             data.latitude is number && data.latitude >= -90.0 && data.latitude <= 90.0 &&
+             data.longitude is number && data.longitude >= -180.0 && data.longitude <= 180.0 &&
+             data.radiusMeters is number && data.radiusMeters >= 50.0 && data.radiusMeters <= 5000.0 &&
+             data.alertOnArrive is bool &&
+             data.alertOnLeave is bool &&
+             (!('circleId' in data) || data.circleId == null || (data.circleId is string && data.circleId.size() <= 128)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCircleInvite(data) {
+      return data.circleId is string && data.circleId.size() >= 1 && data.circleId.size() <= 128 &&
+             data.circleName is string && data.circleName.size() >= 2 && data.circleName.size() <= 60 &&
+             data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+             data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80 &&
+             data.memberCount is int && data.memberCount >= 1 && data.memberCount <= 25 &&
+             isValidMemberUids(data.memberUids) &&
+             isValidMemberUids(data.memberPreviewNames) &&
+             data.active is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCircle(data) {
+      return data.circleName is string && data.circleName.size() >= 2 && data.circleName.size() <= 60 &&
+             data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+             data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80 &&
+             data.invitationCode is string && data.invitationCode.size() >= 4 && data.invitationCode.size() <= 20 &&
+             isValidMemberUids(data.memberUids) &&
+             (data.ownerId in data.memberUids) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCircleMember(data, circleId, memberId) {
+      return data.circleId is string && data.circleId == circleId &&
+             data.userId is string && data.userId == memberId &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             (!('photoUri' in data) || data.photoUri == null || (data.photoUri is string && data.photoUri.size() <= 500)) &&
+             data.role in ['OWNER', 'MEMBER'] &&
+             isValidMemberUids(data.memberUids) &&
+             (memberId in data.memberUids) &&
+             data.locationSharingEnabled is bool &&
+             data.historySharingEnabled is bool &&
+             data.batterySharingEnabled is bool &&
+             data.batteryLevel is int && data.batteryLevel >= 0 && data.batteryLevel <= 100 &&
+             data.charging is bool &&
+             data.online is bool &&
+             data.latitude is number && data.latitude >= -90.0 && data.latitude <= 90.0 &&
+             data.longitude is number && data.longitude >= -180.0 && data.longitude <= 180.0 &&
+             data.address is string && data.address.size() <= 240 &&
+             data.accuracy is number && data.accuracy >= 0.0 && data.accuracy <= 10000.0 &&
+             data.speed is number && data.speed >= 0.0 && data.speed <= 1000.0 &&
+             data.lastLocationAtMs is int && data.lastLocationAtMs >= 0 &&
+             data.joinedAtMs is int && data.joinedAtMs >= 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCircleAlert(data, circleId) {
+      return data.circleId is string && data.circleId == circleId &&
+             data.memberUid is string && data.memberUid.size() >= 1 && data.memberUid.size() <= 128 &&
+             data.memberName is string && data.memberName.size() >= 1 && data.memberName.size() <= 80 &&
+             data.placeName is string && data.placeName.size() >= 1 && data.placeName.size() <= 80 &&
+             data.alertType in ['ARRIVED', 'LEFT'] &&
+             isValidMemberUids(data.memberUids) &&
+             data.timestampMs is int && data.timestampMs >= 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCircleSharedLocation(data, circleId) {
+      return data.circleId is string && data.circleId == circleId &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             isValidMemberUids(data.memberUids) &&
+             data.latitude is number && data.latitude >= -90.0 && data.latitude <= 90.0 &&
+             data.longitude is number && data.longitude >= -180.0 && data.longitude <= 180.0 &&
+             data.address is string && data.address.size() <= 240 &&
+             data.accuracy is number && data.accuracy >= 0.0 && data.accuracy <= 10000.0 &&
+             data.speed is number && data.speed >= 0.0 && data.speed <= 1000.0 &&
+             data.recordedAtMs is int && data.recordedAtMs >= 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'fullName', 'username', 'email', 'accountStatus', 'shareBattery', 'shareHistory', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'fullName', 'username', 'email', 'phoneNumber', 'photoUri', 'accountStatus', 'shareBattery', 'shareHistory', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'username', 'email', 'phoneNumber', 'photoUri', 'accountStatus', 'shareBattery', 'shareHistory', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /devices/{deviceId} {
+        allow get: if isOwner(userId) && isValidId(deviceId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(deviceId) &&
+                         incoming().keys().hasAll(['userId', 'deviceName', 'platform', 'batteryLevel', 'charging', 'connectionStatus', 'trackingStatus', 'lastSeenMs', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'deviceName', 'platform', 'batteryLevel', 'charging', 'connectionStatus', 'trackingStatus', 'lastSeenMs', 'createdAt', 'updatedAt']) &&
+                         isValidDeviceRecord(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(deviceId) &&
+                         isValidDeviceRecord(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['deviceName', 'batteryLevel', 'charging', 'connectionStatus', 'trackingStatus', 'lastSeenMs', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(deviceId);
+      }
+
+      match /locations/{locationId} {
+        allow get: if isOwner(userId) && isValidId(locationId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(locationId) &&
+                         incoming().keys().hasAll(['userId', 'deviceId', 'latitude', 'longitude', 'address', 'accuracy', 'speed', 'recordedAtMs', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'deviceId', 'latitude', 'longitude', 'address', 'accuracy', 'speed', 'recordedAtMs', 'createdAt', 'updatedAt']) &&
+                         isValidCloudLocation(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(locationId);
+      }
+
+      match /activityLogs/{activityId} {
+        allow get: if isOwner(userId) && isValidId(activityId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(activityId) &&
+                         incoming().keys().hasAll(['userId', 'deviceId', 'category', 'title', 'description', 'timestampMs', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'deviceId', 'category', 'title', 'description', 'timestampMs', 'createdAt', 'updatedAt']) &&
+                         isValidActivityLog(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(activityId);
+      }
+
+      match /savedPlaces/{placeId} {
+        allow get: if isOwner(userId) && isValidId(placeId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(placeId) &&
+                         incoming().keys().hasAll(['userId', 'placeName', 'latitude', 'longitude', 'radiusMeters', 'alertOnArrive', 'alertOnLeave', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'placeName', 'latitude', 'longitude', 'radiusMeters', 'alertOnArrive', 'alertOnLeave', 'circleId', 'createdAt', 'updatedAt']) &&
+                         isValidSavedPlace(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(placeId) &&
+                         isValidSavedPlace(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['placeName', 'latitude', 'longitude', 'radiusMeters', 'alertOnArrive', 'alertOnLeave', 'circleId', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(placeId);
+      }
+    }
+
+    match /circleInvites/{invitationCode} {
+      allow get: if isSignedIn() && isValidId(invitationCode);
+      allow list: if false;
+      allow create: if isSignedIn() &&
+                       isValidId(invitationCode) &&
+                       incoming().ownerId == request.auth.uid &&
+                       (request.auth.uid in incoming().memberUids) &&
+                       incoming().keys().hasAll(['circleId', 'circleName', 'ownerId', 'ownerName', 'memberCount', 'memberUids', 'memberPreviewNames', 'active', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['circleId', 'circleName', 'ownerId', 'ownerName', 'memberCount', 'memberUids', 'memberPreviewNames', 'active', 'createdAt', 'updatedAt']) &&
+                       isValidCircleInvite(incoming());
+      allow update: if isSignedIn() &&
+                       isValidId(invitationCode) &&
+                       isValidCircleInvite(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().circleId == existing().circleId && (
+                         (existing().ownerId == request.auth.uid &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['circleName', 'ownerId', 'ownerName', 'memberCount', 'memberUids', 'memberPreviewNames', 'active', 'updatedAt'])) ||
+                         (existing().active == true &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['memberCount', 'memberUids', 'memberPreviewNames', 'updatedAt']))
+                       );
+      allow delete: if isSignedIn() && isValidId(invitationCode) && existing().ownerId == request.auth.uid;
+    }
+
+    match /circles/{circleId} {
+      allow get: if isSignedIn() && isValidId(circleId) && (request.auth.uid in existing().memberUids);
+      allow list: if isSignedIn() && (request.auth.uid in resource.data.memberUids);
+      allow create: if isSignedIn() &&
+                       isValidId(circleId) &&
+                       incoming().ownerId == request.auth.uid &&
+                       (request.auth.uid in incoming().memberUids) &&
+                       incoming().memberUids.size() == 1 &&
+                       incoming().keys().hasAll(['circleName', 'ownerId', 'ownerName', 'invitationCode', 'memberUids', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['circleName', 'ownerId', 'ownerName', 'invitationCode', 'memberUids', 'createdAt', 'updatedAt']) &&
+                       isValidCircle(incoming());
+      allow update: if isSignedIn() &&
+                       isValidId(circleId) &&
+                       isValidCircle(incoming()) &&
+                       incoming().createdAt == existing().createdAt && (
+                         (existing().ownerId == request.auth.uid &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['circleName', 'ownerId', 'ownerName', 'invitationCode', 'memberUids', 'updatedAt'])) ||
+                         (!(request.auth.uid in existing().memberUids) &&
+                          (request.auth.uid in incoming().memberUids) &&
+                          incoming().memberUids.size() == existing().memberUids.size() + 1 &&
+                          incoming().memberUids.hasAll(existing().memberUids) &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'updatedAt'])) ||
+                         ((request.auth.uid in existing().memberUids) &&
+                          request.auth.uid != existing().ownerId &&
+                          !(request.auth.uid in incoming().memberUids) &&
+                          incoming().memberUids.size() == existing().memberUids.size() - 1 &&
+                          existing().memberUids.hasAll(incoming().memberUids) &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'updatedAt']))
+                       );
+      allow delete: if isSignedIn() && isValidId(circleId) && existing().ownerId == request.auth.uid;
+
+      match /members/{memberId} {
+        allow get: if isSignedIn() && isValidId(circleId) && isValidId(memberId) && (request.auth.uid in existing().memberUids);
+        allow list: if isSignedIn() && (request.auth.uid in resource.data.memberUids);
+        allow create: if isSignedIn() &&
+                         isValidId(circleId) &&
+                         isValidId(memberId) &&
+                         memberId == request.auth.uid &&
+                         (request.auth.uid in incoming().memberUids) &&
+                         existsAfter(/databases/$(database)/documents/circles/$(circleId)) &&
+                         (request.auth.uid in getAfter(/databases/$(database)/documents/circles/$(circleId)).data.memberUids) &&
+                         incoming().keys().hasAll([
+                           'circleId', 'userId', 'displayName', 'role', 'memberUids',
+                           'locationSharingEnabled', 'historySharingEnabled', 'batterySharingEnabled',
+                           'batteryLevel', 'charging', 'online', 'latitude', 'longitude',
+                           'address', 'accuracy', 'speed', 'lastLocationAtMs', 'joinedAtMs', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'circleId', 'userId', 'displayName', 'photoUri', 'role', 'memberUids',
+                           'locationSharingEnabled', 'historySharingEnabled', 'batterySharingEnabled',
+                           'batteryLevel', 'charging', 'online', 'latitude', 'longitude',
+                           'address', 'accuracy', 'speed', 'lastLocationAtMs', 'joinedAtMs', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCircleMember(incoming(), circleId, memberId);
+        allow update: if isSignedIn() &&
+                         isValidId(circleId) &&
+                         isValidId(memberId) &&
+                         isValidCircleMember(incoming(), circleId, memberId) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().circleId == existing().circleId &&
+                         incoming().userId == existing().userId && (
+                           (request.auth.uid == memberId &&
+                            (request.auth.uid in existing().memberUids) &&
+                            incoming().diff(existing()).affectedKeys().hasOnly([
+                              'displayName', 'photoUri', 'locationSharingEnabled', 'historySharingEnabled',
+                              'batterySharingEnabled', 'batteryLevel', 'charging', 'online',
+                              'latitude', 'longitude', 'address', 'accuracy', 'speed',
+                              'lastLocationAtMs', 'memberUids', 'role', 'updatedAt'
+                            ])) ||
+                           (((request.auth.uid in existing().memberUids) || (request.auth.uid in incoming().memberUids)) &&
+                            incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'role', 'updatedAt']))
+                         );
+        allow delete: if isSignedIn() &&
+                         isValidId(circleId) &&
+                         isValidId(memberId) &&
+                         (request.auth.uid == memberId ||
+                          get(/databases/$(database)/documents/circles/$(circleId)).data.ownerId == request.auth.uid);
+      }
+
+      match /alerts/{alertId} {
+        allow get: if isSignedIn() && isValidId(circleId) && isValidId(alertId) && (request.auth.uid in existing().memberUids);
+        allow list: if isSignedIn() && (request.auth.uid in resource.data.memberUids);
+        allow create: if isSignedIn() &&
+                         isValidId(circleId) &&
+                         isValidId(alertId) &&
+                         incoming().memberUid == request.auth.uid &&
+                         (request.auth.uid in incoming().memberUids) &&
+                         exists(/databases/$(database)/documents/circles/$(circleId)) &&
+                         (request.auth.uid in get(/databases/$(database)/documents/circles/$(circleId)).data.memberUids) &&
+                         incoming().keys().hasAll(['circleId', 'memberUid', 'memberName', 'placeName', 'alertType', 'memberUids', 'timestampMs', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['circleId', 'memberUid', 'memberName', 'placeName', 'alertType', 'memberUids', 'timestampMs', 'createdAt', 'updatedAt']) &&
+                         isValidCircleAlert(incoming(), circleId);
+        allow update: if false;
+        allow delete: if isSignedIn() &&
+                         isValidId(circleId) &&
+                         isValidId(alertId) &&
+                         (existing().memberUid == request.auth.uid ||
+                          get(/databases/$(database)/documents/circles/$(circleId)).data.ownerId == request.auth.uid);
+      }
+
+      match /sharedLocations/{locId} {
+        allow get: if isSignedIn() && isValidId(circleId) && isValidId(locId) && (request.auth.uid in existing().memberUids);
+        allow list: if isSignedIn() && (request.auth.uid in resource.data.memberUids);
+        allow create: if isSignedIn() &&
+                         isValidId(circleId) &&
+                         isValidId(locId) &&
+                         incoming().userId == request.auth.uid &&
+                         (request.auth.uid in incoming().memberUids) &&
+                         exists(/databases/$(database)/documents/circles/$(circleId)) &&
+                         (request.auth.uid in get(/databases/$(database)/documents/circles/$(circleId)).data.memberUids) &&
+                         incoming().keys().hasAll(['circleId', 'userId', 'memberUids', 'latitude', 'longitude', 'address', 'accuracy', 'speed', 'recordedAtMs', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['circleId', 'userId', 'memberUids', 'latitude', 'longitude', 'address', 'accuracy', 'speed', 'recordedAtMs', 'createdAt', 'updatedAt']) &&
+                         isValidCircleSharedLocation(incoming(), circleId);
+        allow update: if false;
+        allow delete: if isSignedIn() && isValidId(circleId) && isValidId(locId) && existing().userId == request.auth.uid;
+      }
+    }
+  }
+}
